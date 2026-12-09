@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.0] - 2026-12-09
+
+### Added
+- More than twice as many English categories: 2,110 (was 962), at least
+  doubled in each of the eight packs (Classic 280, Fun 287, Kids 258,
+  Geography 254, History 235, Pop culture 255, Food 247, Absurd 294),
+  all hand-written in the British spelling of the existing list. The
+  no-repeat history (last 2,500 categories) already covers them, so every
+  category still comes up before any repeats.
+
+### Changed
+- Picks up game-common 1.25.0: board zoom with clue bands on every side,
+  board refreshes through the screen.
+- No category names a character or work still under copyright or
+  trademark any more: the Disney, Harry Potter, Star Wars, Marvel,
+  Simpsons, Pokemon, Nintendo, Mary Poppins and Roald Dahl categories
+  (English) and the Disney, Harry Potter, Star Wars, Astérix,
+  Mary Poppins, Superman, Roald Dahl and Lord of the Rings ones (French)
+  now ask for public-domain stories instead (Alice in Wonderland, the
+  Arabian Nights, Treasure Island, Perrault's tales, King Arthur...).
+  Category counts are unchanged.
+
 ## [1.2.9] - 2026-12-09
 
 ### Changed
