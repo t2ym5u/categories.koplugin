@@ -37,6 +37,7 @@ end
 local MenuHelper = require("menu_helper")
 local ScreenBase = require("screen_base")
 local SeenHistory = require("seen_history")
+local Timer      = require("timer")
 local Game       = lrequire("game")
 local W          = lrequire("widgets")
 
@@ -177,14 +178,22 @@ function CategoriesScreen:_timeLeft()
     return r and r.time_left
 end
 
+-- The countdown reads a game-common Timer (paused while the reader sleeps)
+-- instead of taking one second off per tick: a tick runs late when a repaint
+-- is slow, and the round used to last longer than announced.
 function CategoriesScreen:_startCountdown()
-    self._tick_gen = (self._tick_gen or 0) + 1
+    self:_stopCountdown()
     local gen = self._tick_gen
+    self._clock = Timer:new()
+    self._clock:start()
+    self._clock_base = self:_timeLeft() or 0
     self:schedule(1, function() self:_onTick(gen) end)
 end
 
 function CategoriesScreen:_stopCountdown()
     self._tick_gen = (self._tick_gen or 0) + 1
+    if self._clock then self._clock:stop() end
+    self._clock = nil
 end
 
 function CategoriesScreen:_timerText()
@@ -194,19 +203,20 @@ function CategoriesScreen:_timerText()
 end
 
 function CategoriesScreen:_onTick(gen)
-    if gen ~= self._tick_gen or self.game.phase ~= "play" then return end
+    if gen ~= self._tick_gen or self.game.phase ~= "play" or not self._clock then return end
     local r = self.game.round
-    r.time_left = math.max(0, (r.time_left or 0) - 1)
+    r.time_left = math.max(0, self._clock_base - math.floor(self._clock:getElapsed()))
     if r.time_left <= 0 then
         self:onStop(true)
         return
     end
-    -- Only the timer changes: refresh just its frame.
+    -- Only the timer changes: repaint just its frame (fixed size).
     if self.timer_widget then
-        self.timer_widget:setText(self:_timerText())
-        UIManager:setDirty(self, function()
-            return "fast", self.timer_frame and self.timer_frame.dimen or self.dimen
-        end)
+        local text = self:_timerText()
+        if text ~= self.timer_widget.text then
+            self.timer_widget:setText(text)
+            self:repaintPart(self.timer_frame)
+        end
     end
     self:schedule(1, function() self:_onTick(gen) end)
 end
